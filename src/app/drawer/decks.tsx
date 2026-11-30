@@ -21,7 +21,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NotificationBell } from '@/components/NotificationBell';
 import { useAppViewport } from '@/hooks/use-app-viewport';
-import Svg, { Polygon } from 'react-native-svg';
+import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import {
 	createDeck,
 	deleteDeck,
@@ -103,6 +103,7 @@ type DeckCardProps = {
 
 function DeckCard({ accent, count, name, shapes, width, first, onPress, onLongPress }: DeckCardProps) {
 	const [size, setSize] = useState({ height: 0, width: 0 });
+	const [showFullName, setShowFullName] = useState(false);
 
 	return (
 		<Pressable
@@ -135,7 +136,33 @@ function DeckCard({ accent, count, name, shapes, width, first, onPress, onLongPr
 					))}
 				</Svg>
 			)}
-			<Text style={styles.deckName}>{name}</Text>
+			<Text ellipsizeMode="tail" numberOfLines={1} style={styles.deckName}>
+				{name}
+			</Text>
+			<Pressable
+				accessibilityLabel="Mostrar nome completo do deck"
+				accessibilityRole="button"
+				hitSlop={8}
+				onPress={() => setShowFullName((visible) => !visible)}
+				style={({ pressed }) => [styles.nameButton, pressed && styles.pressed]}
+			>
+				<Svg height={18} viewBox="0 0 24 24" width={18}>
+					<Path
+						d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"
+						fill="none"
+						stroke={colors.ink}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						strokeWidth={2}
+					/>
+					<Circle cx="12" cy="12" fill="none" r="2.5" stroke={colors.ink} strokeWidth={2} />
+				</Svg>
+			</Pressable>
+			{showFullName ? (
+				<View pointerEvents="none" style={styles.fullNameBubble}>
+					<Text style={styles.fullNameText}>{name}</Text>
+				</View>
+			) : null}
 			<Text style={styles.deckCount}>{count}</Text>
 		</Pressable>
 	);
@@ -840,9 +867,19 @@ export default function DecksScreen() {
 						source={require('@/assets/images/home/NotificacaoBranca.svg')}
 						style={styles.notificationIcon}
 					/>
-					<View style={[styles.avatar, { backgroundColor: avatarColorFor(userName) }]}>
+					<Pressable
+						accessibilityLabel="Abrir perfil"
+						accessibilityRole="button"
+						hitSlop={8}
+						onPress={() => router.push('/drawer/profile')}
+						style={({ pressed }) => [
+							styles.avatar,
+							{ backgroundColor: avatarColorFor(userName) },
+							pressed && styles.pressed,
+						]}
+					>
 						<Text style={styles.avatarText}>{userName.trim().charAt(0).toUpperCase()}</Text>
-					</View>
+					</Pressable>
 				</View>
 
 				<Pressable onPress={() => searchRef.current?.focus()} style={styles.searchBar}>
@@ -1023,7 +1060,34 @@ const styles = StyleSheet.create({
 		shadowRadius: 4,
 	},
 	cardSvg: { left: 0, position: 'absolute', top: 0 },
-	deckName: { color: colors.ink, fontSize: 28, fontWeight: '900' },
+	deckName: { color: colors.ink, flexShrink: 1, fontSize: 28, fontWeight: '900', paddingRight: 32 },
+	nameButton: {
+		alignItems: 'center',
+		backgroundColor: 'rgba(255, 255, 255, 0.65)',
+		borderRadius: 10,
+		height: 28,
+		justifyContent: 'center',
+		position: 'absolute',
+		right: 18,
+		top: 13,
+		width: 30,
+	},
+	fullNameBubble: {
+		backgroundColor: '#FFFFFF',
+		borderRadius: 12,
+		elevation: 8,
+		left: 14,
+		paddingHorizontal: 12,
+		paddingVertical: 8,
+		position: 'absolute',
+		right: 14,
+		shadowColor: '#000',
+		shadowOpacity: 0.2,
+		shadowRadius: 5,
+		top: 10,
+		zIndex: 3,
+	},
+	fullNameText: { color: colors.ink, fontSize: 18, fontWeight: '900', textAlign: 'center' },
 	deckCount: {
 		color: colors.ink,
 		fontSize: 62,
@@ -1032,6 +1096,8 @@ const styles = StyleSheet.create({
 		position: 'absolute',
 		right: 22,
 		top: 50,
+		textAlign: 'center',
+		width: 92,
 	},
 
 	createButton: {

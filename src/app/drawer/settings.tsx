@@ -16,6 +16,7 @@ import {
 	View,
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 import { NotificationBell } from '@/components/NotificationBell';
 import { useAppViewport } from '@/hooks/use-app-viewport';
@@ -41,15 +42,56 @@ function avatarColorFor(name: string) {
 	return avatarPalette[sum % avatarPalette.length];
 }
 
-type MenuItem = { id: string; label: string; showBell?: boolean; href?: Href };
+type MenuIcon = 'profile' | 'terms' | 'blocked' | 'support';
+type MenuItem = { id: string; label: string; icon?: MenuIcon; showBell?: boolean; href?: Href };
 
 const menuItems: MenuItem[] = [
-	{ id: 'profile', label: 'Perfil', href: '/drawer/profile' as Href },
+	{ id: 'profile', label: 'Perfil', icon: 'profile', href: '/drawer/profile' as Href },
 	{ id: 'notifications', label: 'Notificações', showBell: true },
-	{ id: 'terms', label: 'Termos de serviço' },
-	{ id: 'blocked', label: 'Contas bloqueadas' },
-	{ id: 'support', label: 'Suporte' },
+	{ id: 'terms', label: 'Termos de serviço', icon: 'terms' },
+	{ id: 'blocked', label: 'Contas bloqueadas', icon: 'blocked' },
+	{ id: 'support', label: 'Suporte', icon: 'support' },
 ];
+
+function SettingsIcon({ name }: { name: MenuIcon }) {
+	const commonProps = {
+		fill: 'none' as const,
+		stroke: '#FFFFFF',
+		strokeLinecap: 'round' as const,
+		strokeLinejoin: 'round' as const,
+		strokeWidth: 2,
+	};
+
+	return (
+		<Svg height={26} viewBox="0 0 24 24" width={26}>
+			{name === 'profile' ? (
+				<>
+					<Circle cx="12" cy="8" r="3.2" {...commonProps} />
+					<Path d="M5.5 20c.7-3.2 3-5 6.5-5s5.8 1.8 6.5 5" {...commonProps} />
+				</>
+			) : null}
+			{name === 'terms' ? (
+				<>
+					<Rect height="17" rx="2" width="14" x="5" y="3.5" {...commonProps} />
+					<Path d="M8 8h8M8 12h8M8 16h5" {...commonProps} />
+				</>
+			) : null}
+			{name === 'blocked' ? (
+				<>
+					<Path d="M12 3 19 6v5.2c0 4.4-2.8 7.5-7 9.8-4.2-2.3-7-5.4-7-9.8V6l7-3Z" {...commonProps} />
+					<Path d="m8.5 8.5 7 7" {...commonProps} />
+				</>
+			) : null}
+			{name === 'support' ? (
+				<>
+					<Path d="M5 5.5h14v10H9l-4 3v-13Z" {...commonProps} />
+					<Circle cx="12" cy="10" fill="#FFFFFF" r="1" />
+					<Path d="M9.5 10a2.5 2.5 0 0 1 5 0c0 1.7-2.5 1.6-2.5 3" {...commonProps} />
+				</>
+			) : null}
+		</Svg>
+	);
+}
 
 
 function confirmLogout(onConfirm: () => void) {
@@ -177,6 +219,11 @@ export default function SettingsScreen() {
 							{item.showBell && (
 								<NotificationBell interactive={false} variant="white" />
 							)}
+							{item.icon ? (
+								<View style={styles.menuIcon}>
+									<SettingsIcon name={item.icon} />
+								</View>
+							) : null}
 						</Pressable>
 					))}
 				</View>
@@ -291,6 +338,7 @@ const styles = StyleSheet.create({
 		shadowRadius: 3,
 	},
 	menuText: { color: '#FFFFFF', fontSize: 16, fontWeight: '800' },
+	menuIcon: { alignItems: 'center', height: 30, justifyContent: 'center', width: 30 },
 	menuBell: { height: 22, width: 22 },
 
 	logoutButton: {

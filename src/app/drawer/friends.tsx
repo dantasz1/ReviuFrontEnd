@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Image } from 'expo-image';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import LottieView from 'lottie-react-native';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -688,13 +688,23 @@ export default function FriendsScreen() {
 						source={require('@/assets/images/home/NotificacaoAzul.svg')}
 						style={styles.notificationIcon}
 					/>
-					<View style={[styles.avatar, { backgroundColor: avatarColorFor(me?.name ?? '') }]}>
+					<Pressable
+						accessibilityLabel="Abrir perfil"
+						accessibilityRole="button"
+						hitSlop={8}
+						onPress={() => router.push('/drawer/profile')}
+						style={({ pressed }) => [
+							styles.avatar,
+							{ backgroundColor: avatarColorFor(me?.name ?? '') },
+							pressed && styles.pressed,
+						]}
+					>
 						{me?.profileImageUrl ? (
 							<Image contentFit="cover" source={{ uri: me.profileImageUrl }} style={StyleSheet.absoluteFill} />
 						) : (
 							<Text style={styles.avatarText}>{me?.name.charAt(0).toUpperCase() ?? ''}</Text>
 						)}
-					</View>
+					</Pressable>
 				</View>
 
 				<View style={styles.titleRow}>

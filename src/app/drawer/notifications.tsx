@@ -1,6 +1,6 @@
 import { router, useFocusEffect } from 'expo-router';
 import { type ReactNode, useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SettingsPage, settingsColors } from '@/components/SettingsPage';
 import { acceptShareRequest, rejectShareRequest } from '../../../services/decks';
@@ -86,7 +86,22 @@ export default function NotificationsCenterScreen() {
 	
 	useFocusEffect(
 		useCallback(() => {
-			void load();
+			let active = true;
+			const refresh = () => {
+				if (active) void load();
+			};
+
+			refresh();
+			const interval = setInterval(refresh, 30_000);
+			const subscription = AppState.addEventListener('change', (state) => {
+				if (state === 'active') refresh();
+			});
+
+			return () => {
+				active = false;
+				clearInterval(interval);
+				subscription.remove();
+			};
 		}, [load]),
 	);
 

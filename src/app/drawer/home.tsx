@@ -326,9 +326,19 @@ export default function HomeScreen() {
 						source={require('@/assets/images/home/NotificacaoAzul.svg')}
 						style={styles.notificationIcon}
 					/>
-					<View style={[styles.avatar, { backgroundColor: avatarColorFor(userName) }]}>
+					<Pressable
+						accessibilityLabel="Abrir perfil"
+						accessibilityRole="button"
+						hitSlop={8}
+						onPress={() => router.push('/drawer/profile')}
+						style={({ pressed }) => [
+							styles.avatar,
+							{ backgroundColor: avatarColorFor(userName) },
+							pressed && styles.pressed,
+						]}
+					>
 						<Text style={styles.avatarText}>{initial}</Text>
-					</View>
+					</Pressable>
 				</View>
 
 				<Text style={styles.greeting}>{firstName ? `Olá, ${firstName}` : 'Olá'}</Text>

@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { getUnreadCount } from '../../services/inbox';
 
@@ -17,15 +17,24 @@ export function NotificationBell({
 	useFocusEffect(
 		useCallback(() => {
 			let active = true;
+			const refresh = () => {
+				getUnreadCount()
+					.then((total) => {
+						if (active) setCount(total);
+					})
+					.catch(() => {});
+			};
 
-			getUnreadCount()
-				.then((total) => {
-					if (active) setCount(total);
-				})
-				.catch(() => {});
+			refresh();
+			const interval = setInterval(refresh, 30_000);
+			const subscription = AppState.addEventListener('change', (state) => {
+				if (state === 'active') refresh();
+			});
 
 			return () => {
 				active = false;
+				clearInterval(interval);
+				subscription.remove();
 			};
 		}, []),
 	);
@@ -67,7 +76,7 @@ export function NotificationBell({
 }
 
 const styles = StyleSheet.create({
-	button: { height: 30, width: 30 },
+	button: { alignItems: 'center', height: 30, justifyContent: 'center', width: 30 },
 	icon: { height: 26, width: 26 },
 	badge: {
 		alignItems: 'center',

@@ -5,7 +5,8 @@ import LottieView from 'lottie-react-native';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
 	ActivityIndicator,
-	KeyboardAvoidingView,
+	Animated,
+	Keyboard,
 	Modal,
 	Platform,
 	Pressable,
@@ -299,12 +300,35 @@ function AddFriendModal({
 	statusFor: (person: Person) => 'me' | 'friend' | 'pending' | 'none';
 }) {
 	const [query, setQuery] = useState('');
-	const { height } = useWindowDimensions();
+	const { height, width } = useWindowDimensions();
+	const insets = useSafeAreaInsets();
 	const [results, setResults] = useState<Person[]>([]);
 	const [searching, setSearching] = useState(false);
 	const [searched, setSearched] = useState(false);
 	const [addingId, setAddingId] = useState<number | null>(null);
 	const [error, setError] = useState<string | null>(null);
+	const [keyboardTop, setKeyboardTop] = useState(0);
+	const [modalTop] = useState(() => new Animated.Value(0));
+	const [searchFocused, setSearchFocused] = useState(false);
+	const modalCardTop = useRef(0);
+
+	useEffect(() => {
+		if (!visible) return;
+
+		const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';
+		const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide';
+		const showSub = Keyboard.addListener(showEvent, (event) => {
+			setKeyboardTop(event.endCoordinates.screenY);
+		});
+		const hideSub = Keyboard.addListener(hideEvent, () => {
+			setKeyboardTop(0);
+		});
+
+		return () => {
+			showSub.remove();
+			hideSub.remove();
+		};
+	}, [visible]);
 
 	const closeModal = () => {
 		setQuery('');
@@ -313,7 +337,30 @@ function AddFriendModal({
 		setSearched(false);
 		setAddingId(null);
 		setError(null);
+		setSearchFocused(false);
+		Keyboard.dismiss();
 		onClose();
+	};
+
+	const handleSearchFocus = () => {
+		const top = Math.max(16, insets.top + 80);
+		modalTop.setValue(modalCardTop.current);
+		setSearchFocused(true);
+		Animated.timing(modalTop, {
+			duration: 220,
+			toValue: top,
+			useNativeDriver: false,
+		}).start();
+	};
+
+	const handleSearchBlur = () => {
+		Animated.timing(modalTop, {
+			duration: 220,
+			toValue: modalCardTop.current,
+			useNativeDriver: false,
+		}).start(({ finished }) => {
+			if (finished) setSearchFocused(false);
+		});
 	};
 
 	
@@ -367,13 +414,25 @@ function AddFriendModal({
 
 	return (
 		<Modal animationType="fade" transparent visible={visible} onRequestClose={closeModal}>
-			<KeyboardAvoidingView
-				behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-				style={[styles.modalBackdrop, { maxHeight: height }]}
-			>
+			<View style={[styles.modalBackdrop, { maxHeight: height }]}>
 				<Pressable accessibilityLabel="Fechar" accessibilityRole="button" onPress={closeModal} style={styles.modalDismissArea} />
 
-				<View style={[styles.modalCard, { maxHeight: height - 32 }]}>
+				<Animated.View
+					onLayout={(event) => {
+						if (!searchFocused) modalCardTop.current = event.nativeEvent.layout.y;
+					}}
+					style={[
+						styles.modalCard,
+						searchFocused && styles.modalCardAnchored,
+						{
+							width: Math.min(width - 32, 420),
+							maxHeight: keyboardTop
+								? Math.max(180, keyboardTop - Math.max(insets.top, 16) - 16)
+								: height - 32,
+							...(searchFocused ? { top: modalTop } : {}),
+						},
+					]}
+				>
 					<View pointerEvents="none" style={styles.modalCircle} />
 
 					<View style={styles.modalContent}>
@@ -413,6 +472,8 @@ function AddFriendModal({
 								setQuery(value.replace(/\s/g, ''));
 								setError(null);
 							}}
+							onFocus={handleSearchFocus}
+							onBlur={handleSearchBlur}
 							returnKeyType="search"
 							style={styles.friendInput}
 							value={query}
@@ -486,8 +547,8 @@ function AddFriendModal({
 								})}
 						</ScrollView>
 					</View>
-				</View>
-			</KeyboardAvoidingView>
+				</Animated.View>
+			</View>
 		</Modal>
 	);
 }
@@ -974,6 +1035,7 @@ const styles = StyleSheet.create({
 		flexShrink: 1,
 		width: '100%',
 	},
+	modalCardAnchored: { alignSelf: 'center', position: 'absolute' },
 	modalCircle: {
 		backgroundColor: '#4A5FC1',
 		borderRadius: 260,

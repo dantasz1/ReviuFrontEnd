@@ -572,7 +572,7 @@ const styles = StyleSheet.create({
 		shadowRadius: 4,
 	},
 	cardSvg: { left: 0, position: 'absolute', top: 0 },
-	deckName: { color: colors.ink, fontSize: 22, fontWeight: '900' },
+	deckName: { color: colors.ink, fontSize: 22, fontWeight: '900', minHeight: 30 },
 	deckCount: { color: colors.ink, fontSize: 60, fontWeight: '900', marginTop: 22, textAlign: 'center' },
 	deckCaption: { color: colors.ink, fontSize: 14, fontWeight: '700', marginTop: 12, textAlign: 'center' },
 

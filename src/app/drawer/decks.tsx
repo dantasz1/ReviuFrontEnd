@@ -139,30 +139,7 @@ function DeckCard({ accent, count, name, shapes, width, first, onPress, onLongPr
 			<Text ellipsizeMode="tail" numberOfLines={1} style={styles.deckName}>
 				{name}
 			</Text>
-			<Pressable
-				accessibilityLabel="Mostrar nome completo do deck"
-				accessibilityRole="button"
-				hitSlop={8}
-				onPress={() => setShowFullName((visible) => !visible)}
-				style={({ pressed }) => [styles.nameButton, pressed && styles.pressed]}
-			>
-				<Svg height={18} viewBox="0 0 24 24" width={18}>
-					<Path
-						d="M2.5 12s3.4-5 9.5-5 9.5 5 9.5 5-3.4 5-9.5 5-9.5-5-9.5-5Z"
-						fill="none"
-						stroke={colors.ink}
-						strokeLinecap="round"
-						strokeLinejoin="round"
-						strokeWidth={2}
-					/>
-					<Circle cx="12" cy="12" fill="none" r="2.5" stroke={colors.ink} strokeWidth={2} />
-				</Svg>
-			</Pressable>
-			{showFullName ? (
-				<View pointerEvents="none" style={styles.fullNameBubble}>
-					<Text style={styles.fullNameText}>{name}</Text>
-				</View>
-			) : null}
+			
 			<Text style={styles.deckCount}>{count}</Text>
 		</Pressable>
 	);

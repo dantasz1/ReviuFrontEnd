@@ -126,6 +126,14 @@ export default function ProfileScreen() {
 					<>
 						<View style={styles.avatarWrap}>
 							<Avatar backgroundColor={avatarColorFor(name)} name={name} profileImageUrl={info?.profileImageUrl} style={styles.avatar} textStyle={styles.avatarText} />
+							<Pressable
+								accessibilityLabel="Alterar foto do perfil"
+								accessibilityRole="button"
+								onPress={() => router.push('/drawer/profile-image')}
+								style={({ pressed }) => [styles.avatarEditButton, pressed && styles.pressed]}
+							>
+								<Text style={styles.avatarEditIcon}>✎</Text>
+							</Pressable>
 						</View>
 
 						{error ? (
@@ -184,7 +192,7 @@ const styles = StyleSheet.create({
 	title: { color: colors.ink, fontSize: 30, fontWeight: '900', marginTop: 14 },
 	loader: { marginTop: 48 },
 
-	avatarWrap: { alignItems: 'center', marginTop: 24 },
+	avatarWrap: { alignItems: 'center', alignSelf: 'center', height: 96, marginTop: 24, position: 'relative', width: 96 },
 	avatar: {
 		alignItems: 'center',
 		borderColor: '#FFFFFF',
@@ -199,6 +207,21 @@ const styles = StyleSheet.create({
 		width: 96,
 	},
 	avatarText: { color: '#FFF4E9', fontSize: 40, fontWeight: '800' },
+	avatarEditButton: {
+		alignItems: 'center',
+		backgroundColor: colors.menu,
+		borderColor: '#FFFFFF',
+		borderRadius: 16,
+		borderWidth: 2,
+		bottom: 0,
+		elevation: 4,
+		height: 32,
+		justifyContent: 'center',
+		position: 'absolute',
+		right: 0,
+		width: 32,
+	},
+	avatarEditIcon: { color: '#FFFFFF', fontSize: 19, fontWeight: '700', lineHeight: 21 },
 
 	errorBox: { marginTop: 18 },
 	errorText: { color: colors.danger, fontSize: 14, textAlign: 'center' },

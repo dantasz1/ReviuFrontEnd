@@ -41,6 +41,12 @@
       ],
       "expo-font",
       "expo-image",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Permitir que o Reviu acesse suas fotos para atualizar sua foto de perfil."
+        }
+      ],
       "expo-status-bar",
       "expo-web-browser",
       "expo-notifications",

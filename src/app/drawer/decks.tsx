@@ -1,5 +1,4 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { type ComponentRef, useCallback, useEffect, useRef, useState } from 'react';
 import {
@@ -833,7 +832,7 @@ export default function DecksScreen() {
 				bounces
 				contentContainerStyle={[
 					styles.content,
-					{ paddingBottom: insets.bottom + 90, paddingTop: Math.max(insets.top, 10) + 8 },
+					{ paddingBottom: insets.bottom + 90 },
 				]}
 				keyboardShouldPersistTaps="handled"
 				refreshControl={
@@ -847,14 +846,8 @@ export default function DecksScreen() {
 				}
 				showsVerticalScrollIndicator={false}
 			>
-				<View style={styles.header}>
+				<View style={[styles.header, { paddingTop: Math.max(insets.top, 10) }]}>
 					<NotificationBell variant="white" />
-					<Image
-						accessibilityLabel="Notificações"
-						contentFit="contain"
-						source={require('@/assets/images/home/NotificacaoBranca.svg')}
-						style={styles.notificationIcon}
-					/>
 					<Pressable
 						accessibilityLabel="Abrir perfil"
 						accessibilityRole="button"
@@ -977,24 +970,23 @@ const styles = StyleSheet.create({
 		position: 'absolute',
 	},
 
-	content: { flexGrow: 1, paddingHorizontal: 16 },
+	content: { flexGrow: 1, paddingHorizontal: 16, paddingTop: 14 },
 
 	header: {
 		alignItems: 'center',
 		flexDirection: 'row',
 		justifyContent: 'space-between',
-		paddingHorizontal: 8,
+		marginTop: 12,
 	},
-	notificationIcon: { height: 0, width: 0 },
 	avatar: {
 		alignItems: 'center',
 		borderColor: '#FFFFFF',
 		borderRadius: 26,
 		borderWidth: 3,
 		elevation: 3,
-		height: 50,
+		height: 52,
 		justifyContent: 'center',
-		width: 50,
+		width: 52,
 	},
 	avatarText: { color: '#FFF4E9', fontSize: 22, fontWeight: '800' },
 

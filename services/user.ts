@@ -1,4 +1,4 @@
-import { request } from './decks';
+import { request, uploadFile, type PickedFile } from './decks';
 
 export type UserInfo = {
 	name: string;
@@ -25,6 +25,19 @@ function pickText(...values: unknown[]) {
 		if (text) return text;
 	}
 	return '';
+}
+
+export async function setProfileImage(file: PickedFile): Promise<void> {
+	const uploadResult = await uploadFile<{ url?: unknown }>('/user/upload-profile-image', file);
+	const imageUrl = typeof uploadResult?.url === 'string' ? uploadResult.url.trim() : '';
+
+	if (!imageUrl) {
+		throw new Error('A API não retornou o link da imagem enviada.');
+	}
+
+	await request<void>(`/user/set-profile-image?imageUrl=${encodeURIComponent(imageUrl)}`, {
+		method: 'PUT',
+	});
 }
 
 

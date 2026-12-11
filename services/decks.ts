@@ -25,7 +25,7 @@ export type CardInput = {
 };
 
 
-export type PickedFile = { uri: string; name: string; mimeType?: string; size?: number };
+export type PickedFile = { uri: string; name: string; mimeType?: string; size?: number; blob?: Blob };
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; 
 
 
@@ -96,19 +96,23 @@ export async function request<T>(path: string, options: RequestInit = {}): Promi
 }
 
 
-async function uploadFile<T>(path: string, file: PickedFile): Promise<T> {
+export async function uploadFile<T>(path: string, file: PickedFile): Promise<T> {
 	if (file.size && file.size > MAX_UPLOAD_BYTES) {
-		throw new Error('O arquivo é muito grande. Escolha um PDF de até 10 MB.');
+		throw new Error('O arquivo é muito grande. Escolha um arquivo de até 10 MB.');
 	}
 
 	const token = await AsyncStorage.getItem(AUTH_TOKEN_KEY);
 
 	const form = new FormData();
-	form.append('file', {
-		uri: file.uri,
-		name: file.name,
-		type: file.mimeType ?? 'application/octet-stream',
-	} as unknown as Blob);
+	if (file.blob) {
+		form.append('file', file.blob, file.name);
+	} else {
+		form.append('file', {
+			uri: file.uri,
+			name: file.name,
+			type: file.mimeType ?? 'application/octet-stream',
+		} as unknown as Blob);
+	}
 
 	return new Promise<T>((resolve, reject) => {
 		const xhr = new XMLHttpRequest();
@@ -129,9 +133,9 @@ async function uploadFile<T>(path: string, file: PickedFile): Promise<T> {
 
 			const fallback =
 				xhr.status === 413
-					? 'O arquivo é grande demais para o servidor. Tente um PDF menor.'
+					? 'O arquivo é grande demais para o servidor. Escolha um arquivo menor.'
 					: xhr.status === 503
-						? 'O serviço de geração está indisponível no momento. Tente novamente em instantes.'
+						? 'O serviço está indisponível no momento. Tente novamente em instantes.'
 						: `Não foi possível enviar o arquivo (HTTP ${xhr.status}).`;
 
 			reject(new Error(parseErrorDetail(text) || fallback));

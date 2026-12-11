@@ -50,7 +50,6 @@ type MenuItem = { id: string; label: string; icon?: MenuIcon; showBell?: boolean
 const menuItems: MenuItem[] = [
 	{ id: 'profile', label: 'Perfil', icon: 'profile', href: '/drawer/profile' as Href },
 	{ id: 'notifications', label: 'Notificações', showBell: true },
-	{ id: 'terms', label: 'Termos de serviço', icon: 'terms' },
 	{ id: 'blocked', label: 'Contas bloqueadas', icon: 'blocked' },
 	{ id: 'support', label: 'Suporte', icon: 'support' },
 ];

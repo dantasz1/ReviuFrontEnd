@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Polygon } from 'react-native-svg';
 
 import { NotificationBell } from '@/components/NotificationBell';
+import { Avatar } from '@/components/avatar';
 import { useAppViewport } from '@/hooks/use-app-viewport';
 import { type Deck, getDecks, getDueCards, USER_NAME_KEY } from '../../../services/decks';
 import { getStats, getUserInfo, type Stats, updateUserTimezone } from '../../../services/user';
@@ -150,6 +151,7 @@ export default function HomeScreen() {
 	const [decks, setDecks] = useState<Deck[]>([]);
 	const [dueCounts, setDueCounts] = useState<Record<number, number>>({});
 	const [userName, setUserName] = useState('');
+	const [profileImageUrl, setProfileImageUrl] = useState('');
 	const [userTimezone, setUserTimezone] = useState('');
 	const [lastReviewDate, setLastReviewDate] = useState('');
 	const [stats, setStats] = useState<Stats>(emptyStats);
@@ -207,6 +209,7 @@ export default function HomeScreen() {
 				setUserName(nameResult.status === 'fulfilled' && nameResult.value ? nameResult.value : '');
 				const baseStats = statsResult.status === 'fulfilled' ? statsResult.value : emptyStats;
 				const userInfo = userInfoResult.status === 'fulfilled' ? userInfoResult.value : null;
+				setProfileImageUrl(userInfo?.profileImageUrl ?? '');
 				const effectiveTimezone = deviceTimezone || userInfo?.timezone || 'UTC';
 
 				if (userInfo && userInfo.timezone !== effectiveTimezone) {
@@ -255,7 +258,6 @@ export default function HomeScreen() {
 	const hasCards = totalCards > 0;
 	const shownDecks = pendingDecks.slice(0, 2);
 	const firstName = firstNameOf(userName);
-	const initial = firstName.charAt(0).toUpperCase();
 
 	
 	const weekLabels = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
@@ -333,11 +335,10 @@ export default function HomeScreen() {
 						onPress={() => router.push('/drawer/profile')}
 						style={({ pressed }) => [
 							styles.avatar,
-							{ backgroundColor: avatarColorFor(userName) },
 							pressed && styles.pressed,
 						]}
 					>
-						<Text style={styles.avatarText}>{initial}</Text>
+						<Avatar backgroundColor={avatarColorFor(userName)} name={userName} profileImageUrl={profileImageUrl} style={StyleSheet.absoluteFill} textStyle={styles.avatarText} />
 					</Pressable>
 				</View>
 

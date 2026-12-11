@@ -5,6 +5,7 @@ export type UserInfo = {
 	username: string;
 	email: string;
 	currentStreak: number;
+	profileImageUrl?: string;
 	lastReviewDate?: string;
 	timezone?: string;
 };
@@ -39,6 +40,7 @@ export async function getUserInfo(): Promise<UserInfo> {
 		username: pickText(source.username, source.userName),
 		email: pickText(source.email),
 		currentStreak: Number.isFinite(currentStreak) && currentStreak >= 0 ? currentStreak : 0,
+		profileImageUrl: pickText(source.profileImageUrl) || undefined,
 		lastReviewDate: pickText(source.lastReviewDate),
 		timezone: pickText(source.timezone),
 	};

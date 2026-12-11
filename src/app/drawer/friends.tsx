@@ -20,6 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NotificationBell } from '@/components/NotificationBell';
+import { Avatar } from '@/components/avatar';
 import { useAppViewport } from '@/hooks/use-app-viewport';
 import {
 	type ShareRequest,
@@ -143,18 +144,6 @@ function UserInteractionModal({
 }
 
 
-function Avatar({ name, imageUrl }: { name: string; imageUrl?: string }) {
-	return (
-		<View style={[styles.friendAvatar, { backgroundColor: avatarColorFor(name) }]}>
-			{imageUrl ? (
-				<Image contentFit="cover" source={{ uri: imageUrl }} style={StyleSheet.absoluteFill} />
-			) : (
-				<Text style={styles.friendAvatarText}>{name.charAt(0).toUpperCase()}</Text>
-			)}
-		</View>
-	);
-}
-
 function FriendRow({ person, onLongPress }: { person: Person; onLongPress: () => void }) {
 	return (
 		<Pressable
@@ -163,7 +152,7 @@ function FriendRow({ person, onLongPress }: { person: Person; onLongPress: () =>
 			onLongPress={onLongPress}
 			style={({ pressed }) => [styles.row, pressed && styles.pressed]}
 		>
-			<Avatar imageUrl={person.profileImageUrl} name={person.name} />
+			<Avatar backgroundColor={avatarColorFor(person.name)} name={person.name} profileImageUrl={person.profileImageUrl} style={styles.friendAvatar} textStyle={styles.friendAvatarText} />
 			<View style={styles.rowBody}>
 				<Text numberOfLines={1} style={styles.friendName}>
 					{person.name}
@@ -192,7 +181,7 @@ function ReceivedRow({
 }) {
 	return (
 		<View style={styles.row}>
-			<Avatar imageUrl={person.profileImageUrl} name={person.name} />
+			<Avatar backgroundColor={avatarColorFor(person.name)} name={person.name} profileImageUrl={person.profileImageUrl} style={styles.friendAvatar} textStyle={styles.friendAvatarText} />
 			<View style={styles.rowBody}>
 				<Text numberOfLines={1} style={styles.friendName}>
 					{person.name}
@@ -228,7 +217,7 @@ function ReceivedRow({
 function SentRow({ person, busy, onCancel }: { person: Person; busy: boolean; onCancel: () => void }) {
 	return (
 		<View style={styles.row}>
-			<Avatar imageUrl={person.profileImageUrl} name={person.name} />
+			<Avatar backgroundColor={avatarColorFor(person.name)} name={person.name} profileImageUrl={person.profileImageUrl} style={styles.friendAvatar} textStyle={styles.friendAvatarText} />
 			<View style={styles.rowBody}>
 				<Text numberOfLines={1} style={styles.friendName}>
 					{person.name}
@@ -459,21 +448,7 @@ function AddFriendModal({
 
 									return (
 										<View key={person.id} style={styles.resultRow}>
-											<View
-												style={[styles.resultAvatar, { backgroundColor: avatarColorFor(person.name) }]}
-											>
-												{person.profileImageUrl ? (
-													<Image
-														contentFit="cover"
-														source={{ uri: person.profileImageUrl }}
-														style={StyleSheet.absoluteFill}
-													/>
-												) : (
-													<Text style={styles.resultAvatarText}>
-														{person.name.charAt(0).toUpperCase()}
-													</Text>
-												)}
-											</View>
+											<Avatar backgroundColor={avatarColorFor(person.name)} name={person.name} profileImageUrl={person.profileImageUrl} style={styles.resultAvatar} textStyle={styles.resultAvatarText} />
 
 											<View style={styles.resultBody}>
 												<Text numberOfLines={1} style={styles.resultName}>
@@ -699,11 +674,7 @@ export default function FriendsScreen() {
 							pressed && styles.pressed,
 						]}
 					>
-						{me?.profileImageUrl ? (
-							<Image contentFit="cover" source={{ uri: me.profileImageUrl }} style={StyleSheet.absoluteFill} />
-						) : (
-							<Text style={styles.avatarText}>{me?.name.charAt(0).toUpperCase() ?? ''}</Text>
-						)}
+						<Avatar backgroundColor={avatarColorFor(me?.name ?? '')} name={me?.name ?? ''} profileImageUrl={me?.profileImageUrl} style={StyleSheet.absoluteFill} textStyle={styles.avatarText} />
 					</Pressable>
 				</View>
 

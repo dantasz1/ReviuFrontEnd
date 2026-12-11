@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { useAppViewport } from '@/hooks/use-app-viewport';
 import { requestPasswordReset } from '../../../services/auth';
 import { USER_NAME_KEY } from '../../../services/decks';
@@ -124,9 +125,7 @@ export default function ProfileScreen() {
 				{!loading ? (
 					<>
 						<View style={styles.avatarWrap}>
-							<View style={[styles.avatar, { backgroundColor: avatarColorFor(name) }]}>
-								<Text style={styles.avatarText}>{name.trim().charAt(0).toUpperCase()}</Text>
-							</View>
+							<Avatar backgroundColor={avatarColorFor(name)} name={name} profileImageUrl={info?.profileImageUrl} style={styles.avatar} textStyle={styles.avatarText} />
 						</View>
 
 						{error ? (

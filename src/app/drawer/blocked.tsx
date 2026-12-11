@@ -1,9 +1,9 @@
-import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { type Person, getBlockedUsers, unblockUser } from '../../../services/friends';
 
 const colors = { ink: '#151515', muted: '#5A5A66', blue: '#3975F6', background: '#FFFFFF', lilac: '#F0E7FF' };
@@ -22,9 +22,7 @@ function messageOf(error: unknown, fallback: string) {
 function BlockedRow({ person, busy, onUnblock }: { person: Person; busy: boolean; onUnblock: () => void }) {
 	return (
 		<View style={styles.row}>
-			<View style={[styles.avatar, { backgroundColor: avatarColorFor(person.name) }]}>
-				{person.profileImageUrl ? <Image contentFit="cover" source={{ uri: person.profileImageUrl }} style={StyleSheet.absoluteFill} /> : <Text style={styles.avatarText}>{person.name.charAt(0).toUpperCase()}</Text>}
-			</View>
+			<Avatar backgroundColor={avatarColorFor(person.name)} name={person.name} profileImageUrl={person.profileImageUrl} style={styles.avatar} textStyle={styles.avatarText} />
 			<View style={styles.rowBody}>
 				<Text numberOfLines={1} style={styles.name}>{person.name}</Text>
 				{person.username ? <Text numberOfLines={1} style={styles.username}>@{person.username}</Text> : null}

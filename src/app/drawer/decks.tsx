@@ -20,6 +20,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NotificationBell } from '@/components/NotificationBell';
+import { Avatar } from '@/components/avatar';
 import { useAppViewport } from '@/hooks/use-app-viewport';
 import Svg, { Circle, Path, Polygon } from 'react-native-svg';
 import {
@@ -32,6 +33,7 @@ import {
 	type Deck,
 } from '../../../services/decks';
 import { getFriends, type Person } from '../../../services/friends';
+import { getUserInfo } from '../../../services/user';
 
 const colors = {
 	blue: '#3975F6',
@@ -531,9 +533,7 @@ function DeckOptionsModal({
 											onPress={() => confirmShare(friend)}
 											style={({ pressed }) => [styles.shareRow, pressed && styles.pressed]}
 										>
-											<View style={[styles.shareAvatar, { backgroundColor: avatarColorFor(friend.name) }]}>
-												<Text style={styles.shareAvatarText}>{friend.name.charAt(0).toUpperCase()}</Text>
-											</View>
+												<Avatar backgroundColor={avatarColorFor(friend.name)} name={friend.name} profileImageUrl={friend.profileImageUrl} style={styles.shareAvatar} textStyle={styles.shareAvatarText} />
 											<Text numberOfLines={1} style={styles.shareName}>
 												{friend.name}
 											</Text>
@@ -692,6 +692,7 @@ export default function DecksScreen() {
 	const [optionsDeck, setOptionsDeck] = useState<Deck | null>(null);
 	const [decks, setDecks] = useState<Deck[]>([]);
 	const [userName, setUserName] = useState('');
+	const [profileImageUrl, setProfileImageUrl] = useState('');
 	const [search, setSearch] = useState('');
 	const [isLoading, setIsLoading] = useState(true);
 	const [refreshing, setRefreshing] = useState(false);
@@ -746,7 +747,17 @@ export default function DecksScreen() {
 	};
 
 	useEffect(() => {
-		AsyncStorage.getItem(USER_NAME_KEY).then((saved) => setUserName(saved ?? ''));
+		let active = true;
+		void Promise.allSettled([AsyncStorage.getItem(USER_NAME_KEY), getUserInfo()]).then(
+			([nameResult, userResult]) => {
+				if (!active) return;
+				setUserName(nameResult.status === 'fulfilled' ? nameResult.value ?? '' : '');
+				setProfileImageUrl(userResult.status === 'fulfilled' ? userResult.value.profileImageUrl ?? '' : '');
+			},
+		);
+		return () => {
+			active = false;
+		};
 	}, []);
 
 	
@@ -851,11 +862,10 @@ export default function DecksScreen() {
 						onPress={() => router.push('/drawer/profile')}
 						style={({ pressed }) => [
 							styles.avatar,
-							{ backgroundColor: avatarColorFor(userName) },
 							pressed && styles.pressed,
 						]}
 					>
-						<Text style={styles.avatarText}>{userName.trim().charAt(0).toUpperCase()}</Text>
+						<Avatar backgroundColor={avatarColorFor(userName)} name={userName} profileImageUrl={profileImageUrl} style={StyleSheet.absoluteFill} textStyle={styles.avatarText} />
 					</Pressable>
 				</View>
 

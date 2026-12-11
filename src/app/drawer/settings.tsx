@@ -18,10 +18,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
+import { Avatar } from '@/components/avatar';
 import { NotificationBell } from '@/components/NotificationBell';
 import { useAppViewport } from '@/hooks/use-app-viewport';
 import { logout } from '../../../services/auth';
 import { USER_NAME_KEY } from '../../../services/decks';
+import { getUserInfo } from '../../../services/user';
 
 const colors = {
 	ink: '#151515',
@@ -111,17 +113,26 @@ export default function SettingsScreen() {
 	const { height: screenH, width: screenW } = useAppViewport();
 	const curveSize = 1400;
 	const [userName, setUserName] = useState('');
+	const [profileImageUrl, setProfileImageUrl] = useState('');
 	const [supportVisible, setSupportVisible] = useState(false);
 	const [supportSubject, setSupportSubject] = useState('Ajuda com o Reviu');
 	const [supportMessage, setSupportMessage] = useState('');
 
 	useFocusEffect(
 		useCallback(() => {
-			AsyncStorage.getItem(USER_NAME_KEY).then((saved) => setUserName(saved ?? ''));
+			let active = true;
+			void Promise.allSettled([AsyncStorage.getItem(USER_NAME_KEY), getUserInfo()]).then(
+				([nameResult, userResult]) => {
+					if (!active) return;
+					setUserName(nameResult.status === 'fulfilled' ? nameResult.value ?? '' : '');
+					setProfileImageUrl(userResult.status === 'fulfilled' ? userResult.value.profileImageUrl ?? '' : '');
+				},
+			);
+			return () => {
+				active = false;
+			};
 		}, []),
 	);
-
-	const initial = userName.trim().charAt(0).toUpperCase();
 
 	const handleLogout = () => {
 		confirmLogout(async () => {
@@ -187,11 +198,10 @@ export default function SettingsScreen() {
 						onPress={() => router.push('/drawer/profile' as Href)}
 						style={({ pressed }) => [
 							styles.avatar,
-							{ backgroundColor: avatarColorFor(userName) },
 							pressed && styles.pressed,
 						]}
 					>
-						<Text style={styles.avatarText}>{initial}</Text>
+						<Avatar backgroundColor={avatarColorFor(userName)} name={userName} profileImageUrl={profileImageUrl} style={StyleSheet.absoluteFill} textStyle={styles.avatarText} />
 					</Pressable>
 				</View>
 
